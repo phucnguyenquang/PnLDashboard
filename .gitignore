@@ -1,0 +1,7 @@
+# Build output (cTrader / dotnet)
+bin/
+obj/
+*.algo
+
+# OS
+.DS_Store
