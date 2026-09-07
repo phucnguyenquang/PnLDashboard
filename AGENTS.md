@@ -1,4 +1,13 @@
-# CLAUDE.md — PnL Dashboard (cTrader Indicator)
+# PnL Dashboard (cTrader Indicator)
+
+## Codex workflow
+
+- This `AGENTS.md` is the project instruction entry point for Codex, including GPT-6 Astra.
+- Read the affected implementation and callers before editing; reuse existing patterns and keep changes scoped to the requested outcome.
+- Complete authorized work through verification. Resolve routine reversible choices from context; ask only when missing information materially changes correctness or scope, and continue independent work while waiting.
+- Preserve existing user changes and project safeguards. Treat deployment instructions as a procedure to use when deployment is requested, not as an automatic step for every edit.
+- For documentation-only changes, verify paths, commands, references, and the diff; no application build is required. For code changes, use the project checks below and report any runtime surface that remains unverified. Repeat checks only after relevant changes or failures.
+- Keep the handoff concise: what changed, verification results, and remaining blockers. Do not present old verification notes as fresh evidence.
 
 ## Project Overview
 
@@ -71,7 +80,7 @@ All extra rows default **off**, so out-of-the-box the panel matches the original
 
 ## Build / Verify
 
-- **Local compile (primary loop):** `dotnet build "PnLDashboard.csproj"` in this folder. Catches all
+- **Local compile (primary loop):** `dotnet build "PnLDashboard.csproj" -p:AlgoPublish=false` in this folder. Catches all
   C# / cAlgo-API errors **without opening the Automate IDE** (net6.0 + `cTrader.Automate`).
 - **Limitation:** `dotnet build` validates compilation only; it does **not** run or render the
   indicator. Only cTrader can host it on a chart with live account data.
@@ -104,23 +113,6 @@ All extra rows default **off**, so out-of-the-box the panel matches the original
   (or restart cTrader) so it regenerates the `.algo`. Existing chart instances keep their settings;
   defaults preserve the original 3-row look.
 - This project folder remains the **source of truth**; the cTrader copy is one-way (deploy only).
-
-## Planned Improvements / Roadmap
-
-| Item | Status |
-|------|:------:|
-| Configurable day-reset boundary (zone + hour, DST-aware via `TimeZoneInfo`) | ✓ Done |
-| Account vs current-symbol scope | ✓ Done |
-| Timer-based refresh (`OnTimer`) | ✓ Done |
-| Extra stat rows (currency, return %, trade count, win rate, best/worst) | ✓ Done |
-| Configurability (font, colors, anchor corner, panel width, language) | ✓ Done |
-| Display-glitch fixes (panel-width alignment, value clipping, bg coverage) | ✓ Done |
-| Code cleanup (`MakeSeparator` helper, magic numbers → constants/params) | ✓ Done |
-| Local `.csproj` build target | ✓ Done |
-| Visual fidelity confirmed on a live cTrader chart | ⏳ Pending (needs live render) |
-
-Possible future ideas: pips-today row, account summary (balance/equity/margin level), per-strategy
-label filtering, draggable panel.
 
 ## Gotchas
 
