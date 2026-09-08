@@ -127,11 +127,21 @@ namespace cAlgo.Indicators
                 return Server.Time.Date;                       // back-compat: UTC midnight
 
             TimeZoneInfo tz = ResolveZone(DayResetZone);
-            DateTime nowLocal   = TimeZoneInfo.ConvertTimeFromUtc(Server.TimeInUtc, tz);
+            DateTime nowUtc = Server.TimeInUtc;
+            DateTime nowLocal   = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, tz);
             DateTime startLocal = nowLocal.Date.AddHours(DayResetHour);
-            if (nowLocal < startLocal) startLocal = startLocal.AddDays(-1);
-            return TimeZoneInfo.ConvertTimeToUtc(
-                DateTime.SpecifyKind(startLocal, DateTimeKind.Unspecified), tz);
+            DateTime startUtc = ResetTimeUtc(startLocal, tz);
+            return startUtc <= nowUtc ? startUtc : ResetTimeUtc(startLocal.AddDays(-1), tz);
+        }
+        private static DateTime ResetTimeUtc(DateTime local, TimeZoneInfo tz)
+        {
+            local = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+            // A skipped reset hour takes effect at the first valid local minute.
+            while (tz.IsInvalidTime(local)) local = local.AddMinutes(1);
+            // Use the first occurrence of a repeated hour so the day resets only once.
+            if (tz.IsAmbiguousTime(local))
+                return new DateTimeOffset(local, tz.GetAmbiguousTimeOffsets(local).Max()).UtcDateTime;
+            return TimeZoneInfo.ConvertTimeToUtc(local, tz);
         }
         private List<HistoricalTrade> TodaysClosed()
         {

@@ -12,7 +12,7 @@
 ## Project Overview
 
 A single-file cTrader / cAlgo C# **indicator** that draws an on-chart panel showing the account's
-**profit/loss for the current trading day**. There are no unit tests.
+**profit/loss for the current trading day**. A focused day-reset regression check runs outside cTrader.
 
 | File | Role |
 |------|------|
@@ -84,8 +84,10 @@ All extra rows default **off**, so out-of-the-box the panel matches the original
   C# / cAlgo-API errors **without opening the Automate IDE** (net6.0 + `cTrader.Automate`).
 - **Limitation:** `dotnet build` validates compilation only; it does **not** run or render the
   indicator. Only cTrader can host it on a chart with live account data.
+- **Day-reset regression check:** `python3 tests/check_day_reset.py` (Python 3 and .NET SDK 6+).
+  Compiles the production day-reset methods with a fixed clock and checks DST transitions and ordinary boundaries.
 - **Visual check (final):** load in cTrader / cTrader Web and confirm the panel renders correctly.
-  There are **no unit tests** — runtime verification is visual/manual.
+  cTrader runtime verification is visual/manual.
 
 ## Deploy to cTrader
 
@@ -119,6 +121,8 @@ All extra rows default **off**, so out-of-the-box the panel matches the original
 - **Day boundary:** with `Day Reset Zone = UTC` and `Day Reset Hour = 0` (defaults) "today" resets at
   UTC midnight (original behavior). For forex set e.g. `NewYork` + hour `17` to match the broker day.
   History/Position times are in the indicator's UTC timezone, so `TodaysOpenUtc()` returns UTC.
+  A skipped DST reset hour advances to the first valid local minute; a repeated hour uses its
+  first occurrence, so the day resets once. Boundaries are compared in UTC.
 - **Scope:** default is **account-wide** — open/closed P/L spans all symbols, not just the chart.
 - **`Font Family`** must be installed on the host OS or text falls back to a default font.
 - **Layout:** everything is sized from `Panel Width`; values are right-aligned. If long values (large
